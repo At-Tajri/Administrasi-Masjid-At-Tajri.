@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14532d">
+<title>Administrasi Masjid At-Tajri Desa Mentunai</title>
+<style>
+:root{--green:#14532d;--green2:#166534;--bg:#f3f6f3;--card:#fff;--ink:#17251b;--muted:#64746a;--line:#dce5de;--red:#b91c1c}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:9px;padding:10px 14px;background:var(--green);color:white;font-weight:650}button.secondary{background:#e6eee8;color:var(--green)}button.danger{background:#b91c1c}button:disabled{opacity:.5;cursor:not-allowed}
+header{background:linear-gradient(120deg,#14532d,#166534);color:white;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:13px}.logo{width:48px;height:48px;border:1px solid #ffffff66;border-radius:50%;display:grid;place-items:center;font-size:25px}.brand h1{font-size:20px;margin:0}.brand p{margin:2px 0 0;color:#d8eadc;font-size:13px}
+.wrap{max-width:1200px;margin:auto;padding:18px}.login{max-width:420px;margin:7vh auto;background:white;border-radius:16px;padding:25px;box-shadow:0 8px 30px #173c2518}.login h2{text-align:center;color:var(--green);margin:8px 0 0}.login p{text-align:center;color:var(--muted);margin:4px 0 20px}
+label{display:block;font-weight:650;font-size:13px;margin:12px 0 5px}input,select,textarea{width:100%;padding:10px 11px;border:1px solid #cbd8ce;border-radius:8px;background:white;color:var(--ink)}textarea{min-height:75px;resize:vertical}.login button{width:100%;margin-top:18px}
+nav{display:flex;gap:7px;overflow:auto;padding:13px 0 5px}nav button{white-space:nowrap;background:#e3ece5;color:#245236}nav button.active{background:var(--green);color:white}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:15px 0}.card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:16px;box-shadow:0 2px 8px #102c1710}.metric{font-size:24px;font-weight:750;color:var(--green);margin-top:5px}.muted{color:var(--muted);font-size:13px}.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0}.sectionhead h2{margin:0;font-size:20px}
+.tablewrap{overflow:auto;background:white;border:1px solid var(--line);border-radius:12px}table{border-collapse:collapse;width:100%;min-width:680px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px}th{background:#edf4ee;color:#244c30;position:sticky;top:0}td.actions{white-space:nowrap}td button{padding:6px 9px;font-size:12px;margin:2px}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0 14px}.notice{padding:12px;border-radius:9px;background:#fff8df;border:1px solid #f0dfa1;color:#654d08;margin:12px 0;font-size:13px}.success{background:#e8f5eb;border-color:#b9dfc1;color:#205b2c}.error{background:#fff0f0;border-color:#f1c2c2;color:#8e2020}
+.hidden{display:none!important}.right{display:flex;gap:8px;align-items:center}.progress{height:12px;background:#e4ece6;border-radius:20px;overflow:hidden}.progress span{display:block;height:100%;background:#16a34a}
+dialog{border:0;border-radius:14px;padding:0;width:min(620px,94vw);box-shadow:0 20px 70px #0005}dialog::backdrop{background:#10201588}.modalhead,.modalbody,.modalfoot{padding:16px 20px}.modalhead{background:#edf4ee;display:flex;justify-content:space-between;align-items:center}.modalhead h3{margin:0}.modalfoot{display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--line)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+@media(max-width:600px){header{padding:14px}.brand h1{font-size:17px}.wrap{padding:12px}.metric{font-size:21px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header><div class="brand"><div class="logo">🕌</div><div><h1>MASJID AT-TAJRI</h1><p>Desa Mentunai · Administrasi dan Keuangan</p></div></div><div class="right hidden" id="userbar"><span id="who"></span><button class="secondary" id="logout">Keluar</button></div></header>
+<main class="wrap">
+<section id="loginView" class="login"><div style="text-align:center;font-size:42px">🕌</div><h2>MASJID AT-TAJRI</h2><p>Desa Mentunai · Login Pengurus</p><div id="loginMsg" class="notice hidden"></div><form id="loginForm"><label>Email akun</label><input id="email" type="email" autocomplete="username" required placeholder="Masukkan email akun"><label>Password</label><input id="password" type="password" autocomplete="current-password" required placeholder="Masukkan password"><button type="submit">Masuk ke Aplikasi</button></form><p class="muted" style="margin-top:15px">Akun dibuat oleh administrator. Gunakan email yang didaftarkan.</p></section>
+<section id="appView" class="hidden">
+<nav id="nav"></nav><div id="content"></div>
+</section>
+</main><footer>Administrasi Masjid At-Tajri · Desa Mentunai</footer>
+<dialog id="editDialog"><form id="editForm"><div class="modalhead"><h3 id="dialogTitle">Tambah Data</h3><button type="button" class="secondary" id="closeDialog">Tutup</button></div><div class="modalbody" id="formFields"></div><div class="modalfoot"><button type="button" class="secondary" id="cancelDialog">Batal</button><button type="submit">Simpan Data</button></div></form></dialog>
+<script>
+const SUPABASE_URL="ISI_SUPABASE_PROJECT_URL";
+const SUPABASE_ANON_KEY="ISI_SUPABASE_PUBLISHABLE_OR_ANON_KEY";
+const clientReady=SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.length>30;
+let db=null, profile=null, current="dashboard", editId=null;
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n||0));
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tables={
+ committee:{title:"Data Pengurus",table:"committee",fields:[["name","Nama","text"],["position","Jabatan","text"],["phone","Nomor WhatsApp","text"],["address","Alamat","text"]],cols:["name","position","phone","address"]},
+ donors:{title:"Data Donatur",table:"donors",fields:[["name","Nama Donatur","text"],["phone","Nomor WhatsApp","text"],["address","Alamat","text"],["notes","Catatan","textarea"]],cols:["name","phone","address","notes"]},
+ income:{title:"Dana Masuk",table:"income",fields:[["date","Tanggal","date"],["source","Sumber / Donatur","text"],["category","Kategori","text"],["amount","Jumlah (Rp)","number"],["method","Metode Pembayaran","select:Transfer,Tunai,Lainnya"],["notes","Keterangan / Bukti","textarea"]],cols:["date","source","category","amount","method","notes"],money:"amount"},
+ expenses:{title:"Dana Keluar",table:"expenses",fields:[["date","Tanggal","date"],["description","Uraian Pengeluaran","text"],["category","Kategori","text"],["amount","Jumlah (Rp)","number"],["recipient","Penerima","text"],["notes","Keterangan / Bukti","textarea"]],cols:["date","description","category","amount","recipient","notes"],money:"amount"},
+ inventory:{title:"Inventaris",table:"inventory",fields:[["item","Nama Barang","text"],["quantity","Jumlah","number"],["unit","Satuan","text"],["location","Lokasi Penyimpanan","text"],["notes","Keterangan","textarea"]],cols:["item","quantity","unit","location","notes"]}
+};
+async function init(){
+ if(!clientReady){showConfigWarning();return}
+ db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+ const {data:{session}}=await db.auth.getSession();
+ if(session) await enterApp(); else showLogin();
+ db.auth.onAuthStateChange(async(event,session)=>{if(event==="SIGNED_OUT")showLogin();});
+}
+function showConfigWarning(){
+ $("loginView").classList.remove("hidden");
+ $("loginMsg").classList.remove("hidden");$("loginMsg").innerHTML="Aplikasi belum terhubung. Isi SUPABASE_URL dan SUPABASE_ANON_KEY pada bagian konfigurasi file HTML. Ikuti README.md dan jalankan schema.sql di Supabase.";
+ $("loginForm").classList.add("hidden");
+}
+function showLogin(){ $("loginView").classList.remove("hidden");$("appView").classList.add("hidden");$("userbar").classList.add("hidden");$("loginForm").classList.remove("hidden"); }
+async function enterApp(){
+ const {data:{user}}=await db.auth.getUser();
+ if(!user){showLogin();return}
+ const {data,error}=await db.from("profiles").select("username,role,full_name,active").eq("id",user.id).single();
+ if(error||!data||!data.active){await db.auth.signOut();$("loginMsg").textContent="Akun belum terdaftar atau dinonaktifkan. Hubungi admin."; $("loginMsg").classList.remove("hidden");showLogin();return}
+ profile=data;$("loginView").classList.add("hidden");$("appView").classList.remove("hidden");$("userbar").classList.remove("hidden");$("who").textContent=(profile.full_name||profile.username)+" · "+profile.role;
+ buildNav();await render();
+}
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!db)return;
+ const email=$("email").value.trim().toLowerCase();const p=$("password").value;
+ if(!/^[a-z0-9._-]{3,30}$/.test(u)){showMsg("Username 3–30 karakter: huruf kecil, angka, titik, garis bawah atau minus.");return}
+ const email=u+"@login.at-tajri-mentunai.invalid";
+ const {error}=await db.auth.signInWithPassword({email,password:p});
+ if(error){showMsg("Login gagal. Periksa email dan password.");return}
+ await enterApp();
+});
+function showMsg(t){$("loginMsg").textContent=t;$("loginMsg").classList.remove("hidden")}
+$("logout").onclick=()=>db?.auth.signOut();
+$("closeDialog").onclick=$("cancelDialog").onclick=()=>$("editDialog").close();
+function canWrite(key){return profile?.role==="admin"||profile?.role==="ketua"||(profile?.role==="bendahara"&&["income","expenses"].includes(key))||(profile?.role==="sekretaris"&&["committee","donors","inventory"].includes(key))}
+function buildNav(){
+ const items=[["dashboard","Dashboard"],["committee","Pengurus"],["donors","Donatur"],["income","Dana Masuk"],["expenses","Dana Keluar"],["inventory","Inventaris"],["report","Laporan"]];
+ $("nav").innerHTML=items.map(([k,v])=>`<button data-page="${k}" class="${current===k?'active':''}">${v}</button>`).join("");
+ $("nav").querySelectorAll("button").forEach(b=>b.onclick=async()=>{current=b.dataset.page;buildNav();await render()});
+}
+async function getRows(key){const {data,error}=await db.from(tables[key].table).select("*").order("created_at",{ascending:false});if(error)throw error;return data||[]}
+async function render(){
+ const c=$("content");c.innerHTML='<div class="card">Memuat data…</div>';
+ try{
+ if(current==="dashboard"){const [inc,exp,don,prog]=await Promise.all([getRows("income"),getRows("expenses"),getRows("donors"),db.from("settings").select("value").eq("key","progress").maybeSingle()]);
+ const totalIn=inc.reduce((a,x)=>a+Number(x.amount||0),0),totalOut=exp.reduce((a,x)=>a+Number(x.amount||0),0),percent=Number(prog.data?.value||0);
+ c.innerHTML=`<div class="sectionhead"><h2>Dashboard Masjid At-Tajri</h2><span class="muted">Desa Mentunai</span></div><div class="grid"><div class="card">Total Dana Masuk<div class="metric">${money(totalIn)}</div></div><div class="card">Total Dana Keluar<div class="metric">${money(totalOut)}</div></div><div class="card">Saldo<div class="metric">${money(totalIn-totalOut)}</div></div><div class="card">Jumlah Donatur<div class="metric">${don.length}</div></div></div><div class="card"><div class="sectionhead"><h2>Progres Pembangunan</h2><b>${percent}%</b></div><div class="progress"><span style="width:${Math.max(0,Math.min(100,percent))}%"></span></div>${profile.role==='admin'||profile.role==='ketua'?`<div style="display:flex;gap:8px;margin-top:12px;max-width:300px"><input id="progressInput" type="number" min="0" max="100" value="${percent}"><button id="saveProgress">Simpan</button></div>`:""}</div><div class="sectionhead"><h2>Transaksi Terbaru</h2></div>${tableHTML([...inc.map(x=>({...x,_type:"Dana Masuk",_label:x.source})),...exp.map(x=>({...x,_type:"Dana Keluar",_label:x.description}))].sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,8),["date","_type","_label","amount"],"")}`;
+ if($("saveProgress"))$("saveProgress").onclick=async()=>{const v=Math.max(0,Math.min(100,Number($("progressInput").value)));const {error}=await db.from("settings").upsert({key:"progress",value:String(v)});if(error)alert(error.message);else render()};
+ }else if(current==="report"){const [inc,exp]=await Promise.all([getRows("income"),getRows("expenses")]);const ti=inc.reduce((a,x)=>a+Number(x.amount||0),0),te=exp.reduce((a,x)=>a+Number(x.amount||0),0);c.innerHTML=`<div class="sectionhead"><h2>Laporan Keuangan</h2><div class="right"><button id="csvIn" class="secondary">Ekspor Dana Masuk CSV</button><button id="csvOut" class="secondary">Ekspor Dana Keluar CSV</button><button onclick="window.print()">Cetak / PDF</button></div></div><div class="grid"><div class="card">Penerimaan<div class="metric">${money(ti)}</div></div><div class="card">Pengeluaran<div class="metric">${money(te)}</div></div><div class="card">Saldo<div class="metric">${money(ti-te)}</div></div></div><div class="notice">Laporan dihitung langsung dari transaksi yang tersimpan di database.</div>`;
+ $("csvIn").onclick=()=>csv(inc,"laporan-dana-masuk.csv");$("csvOut").onclick=()=>csv(exp,"laporan-dana-keluar.csv");
+ }else{const cfg=tables[current];const rows=await getRows(current);c.innerHTML=`<div class="sectionhead"><h2>${cfg.title}</h2>${canWrite(current)?'<button id="addBtn">+ Tambah Data</button>':''}</div>${tableHTML(rows,cfg.cols,cfg.money)}`;
+ if($("addBtn"))$("addBtn").onclick=()=>openEditor(current);
+ c.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openEditor(current,b.dataset.edit));
+ c.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>deleteRow(current,b.dataset.delete));
+ }
+ }catch(e){c.innerHTML=`<div class="notice error">Gagal memuat data: ${esc(e.message||e)}. Periksa konfigurasi database dan SQL setup.</div>`}
+}
+function tableHTML(rows,cols,moneyField){
+ if(!rows.length)return '<div class="card muted">Belum ada data.</div>';
+ return `<div class="tablewrap"><table><thead><tr>${cols.map(k=>`<th>${esc(k.replaceAll("_"," "))}</th>`).join("")}<th>Aksi</th></tr></thead><tbody>${rows.map(r=>`<tr>${cols.map(k=>`<td>${k===moneyField?money(r[k]):esc(r[k]??"")}</td>`).join("")}<td class="actions">${tables[current]&&canWrite(current)?`<button class="secondary" data-edit="${r.id}">Edit</button><button class="danger" data-delete="${r.id}">Hapus</button>`:""}</td></tr>`).join("")}</tbody></table></div>`;
+}
+function openEditor(key,id=null){
+ if(!canWrite(key))return;editId=id;const cfg=tables[key];$("dialogTitle").textContent=(id?"Ubah ":"Tambah ")+cfg.title;
+ const existing=window._rows?.[id]||null;
+ $("formFields").innerHTML='<div class="formgrid">'+cfg.fields.map(([k,label,type])=>{const val=existing?.[k]??(type==="date"?new Date().toISOString().slice(0,10):"");let input=type.startsWith("select:")?`<select name="${k}">${type.slice(7).split(",").map(v=>`<option ${val===v?'selected':''}>${v}</option>`).join("")}</select>`:type==="textarea"?`<textarea name="${k}">${esc(val)}</textarea>`:`<input name="${k}" type="${type}" ${type==="number"?'min="0"':''} value="${esc(val)}" ${k==="amount"||k==="quantity"?"required":""}>`;return `<div><label>${label}</label>${input}</div>`}).join("")+'</div>';
+ $("editDialog").showModal();
+}
+$("editForm").addEventListener("submit",async e=>{e.preventDefault();const key=current,cfg=tables[key],fd=new FormData(e.target),obj={};cfg.fields.forEach(([k])=>obj[k]=fd.get(k));if(["income","expenses"].includes(key))obj.amount=Number(obj.amount||0);if(key==="inventory")obj.quantity=Number(obj.quantity||0);
+ let q=editId?db.from(cfg.table).update(obj).eq("id",editId):db.from(cfg.table).insert(obj);const {error}=await q;if(error){alert("Gagal menyimpan: "+error.message);return}$("editDialog").close();await render();
+});
+async function deleteRow(key,id){if(!confirm("Hapus data ini? Tindakan ini tidak dapat dibatalkan."))return;const {error}=await db.from(tables[key].table).delete().eq("id",id);if(error)alert(error.message);else render()}
+async function csv(rows,name){const keys=rows.length?Object.keys(rows[0]).filter(k=>!["id","created_at","updated_at"].includes(k)):[];const body=[keys.join(","),...rows.map(r=>keys.map(k=>'"'+String(r[k]??"").replaceAll('"','""')+'"').join(","))].join("\r\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+body],{type:"text/csv;charset=utf-8"}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
+// cache rows for editing
+const oldGetRows=getRows;getRows=async key=>{const rows=await oldGetRows(key);window._rows=Object.fromEntries(rows.map(r=>[r.id,r]));return rows};
+init();
+</script></body></html>
